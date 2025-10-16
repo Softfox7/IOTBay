@@ -1,0 +1,361 @@
+CREATE TABLE USERS 
+
+( 
+
+user_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+email VARCHAR(50) NOT NULL, 
+
+first_name VARCHAR(25) NOT NULL, 
+
+last_name VARCHAR(25) NOT NULL, 
+
+password VARCHAR(16) NOT NULL, 
+
+phone VARCHAR(16), 
+
+created_by VARCHAR(16) NOT NULL, 
+
+created_date TIMESTAMP NOT NULL, 
+
+dob DATE,     
+
+status_type INTEGER NOT NULL, 
+
+gender VARCHAR(10) NOT NULL, 
+
+activate BOOLEAN DEFAULT TRUE, 
+
+PRIMARY KEY (user_id) 
+
+); 
+
+  
+
+CREATE TABLE CUSTOMERS 
+
+( 
+
+customer_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+user_id INTEGER NOT NULL, 
+
+UNIQUE(user_id),	 
+
+PRIMARY KEY (customer_id) 
+
+); 
+
+  
+
+CREATE TABLE STAFFS 
+
+( 
+
+staff_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+permission_level INTEGER NOT NULL DEFAULT 5, 
+
+user_id INTEGER NOT NULL, 
+
+UNIQUE(user_id),	 
+
+PRIMARY KEY (staff_id)	 
+
+); 
+
+  
+
+CREATE TABLE ADDRESSES 
+
+( 
+
+add_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+state VARCHAR(20) NOT NULL, 
+
+region VARCHAR(20) NOT NULL, 
+
+add_line1 VARCHAR(30) NOT NULL, 
+
+add_line2 VARCHAR(30), 
+
+add_line3 VARCHAR(30), 
+
+postcode INTEGER NOT NULL, 
+
+user_id INTEGER NOT NULL, 
+
+PRIMARY KEY (add_id) 
+
+); 
+
+  
+
+CREATE TABLE LOGS 
+
+( 
+
+log_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+created_time TIMESTAMP NOT NULL, 
+
+log_type INTEGER NOT NULL, 
+
+extra_description VARCHAR(50) DEFAULT NULL, 
+
+user_id INTEGER NOT NULL, 
+
+PRIMARY KEY (log_id)	 
+
+); 
+
+  
+
+CREATE TABLE LOGTYPES 
+
+( 
+
+log_type INTEGER NOT NULL, 
+
+description VARCHAR(255) NOT NULL, 
+
+PRIMARY KEY (log_type) 
+
+); 
+
+/*Abandon 
+
+CREATE TABLE CATALOGUE 
+
+( 
+
+catalogue_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+launch_date DATE DEFAULT NULL, 
+
+product_id INTEGER NOT NULL, 
+
+status_type INTEGER NOT NULL, 
+
+PRIMARY KEY (catalogue_id) 
+
+); 
+
+*/ 
+
+  
+
+CREATE TABLE STATUSTYPES 
+
+( 
+
+status_type INTEGER NOT NULL, 
+
+description VARCHAR(255) NOT NULL, 
+
+PRIMARY KEY (status_type) 
+
+); 
+
+  
+
+CREATE TABLE PRODUCTS 
+
+( 
+
+product_id INTEGER NOT NULL, 
+
+product_name VARCHAR(50) NOT NULL, 
+
+product_type VARCHAR(50), 
+
+product_price DOUBLE NOT NULL,    
+
+product_quantity INTEGER NOT NULL, 
+
+PRIMARY KEY (product_id)         
+
+); 
+
+  
+
+CREATE TABLE ORDERS 
+
+( 
+
+order_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+order_created_time DATE NOT NULL, 
+
+customer_id INTEGER, 
+
+shipment_id INTEGER, 
+
+status_type INTEGER NOT NULL, 
+
+contact_info VARCHAR(50), 
+
+PRIMARY KEY (order_id) 
+
+); 
+
+  
+
+CREATE TABLE ORDER_LISTS 
+
+( 
+
+order_list_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+product_id INTEGER NOT NULL, 
+
+order_id INTEGER NOT NULL, 
+
+UNIQUE(product_id), 
+
+PRIMARY KEY (order_list_id) 
+
+); 
+
+  
+
+CREATE TABLE PAYMENTS 
+
+( 
+
+payment_id INTEGER NOT NULL, 
+
+payment_method VARCHAR(20) NOT NULL, 
+
+payment_date DATE NOT NULL, 
+
+payment_amount DOUBLE NOT NULL, 
+
+card_number BIGINT, 
+
+cvv_number INTEGER, 
+
+expiry_date VARCHAR(5), 
+
+payment_status VARCHAR(10), 
+
+order_id INTEGER NOT NULL, 
+
+CONSTRAINT PAYMENTS_PK PRIMARY KEY (payment_id) 
+
+); 
+
+  
+
+CREATE TABLE SHIPMENTS 
+
+( 
+
+shipment_id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1), 
+
+shipment_method VARCHAR(20) NOT NULL, 
+
+shipment_date VARCHAR(20) NOT NULL, 
+
+shipment_address VARCHAR(200) NOT NULL, 
+
+status_type INTEGER NOT NULL, 
+
+PRIMARY KEY (shipment_id) 
+
+); 
+
+  
+
+ALTER TABLE USERS 
+
+ADD FOREIGN KEY (status_type) REFERENCES STATUSTYPES(status_type); 
+
+  
+
+ALTER TABLE CUSTOMERS 
+
+ADD FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE STAFFS 
+
+ADD FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE ADDRESSES 
+
+ADD FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE LOGS 
+
+ADD FOREIGN KEY (log_type) REFERENCES LOGTYPES(log_type); 
+
+  
+
+/*ALTER TABLE CATALOGUE 
+
+ADD FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE CATALOGUE 
+
+ADD FOREIGN KEY (status_type) REFERENCES STATUSTYPES(status_type);*/ 
+
+  
+
+ALTER TABLE ORDERS 
+
+ADD FOREIGN KEY (customer_id) REFERENCES CUSTOMERS(customer_id); 
+
+  
+
+ALTER TABLE ORDERS 
+
+ADD FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id); 
+
+  
+
+ALTER TABLE ORDERS 
+
+ADD FOREIGN KEY (status_type) REFERENCES STATUSTYPES(status_type); 
+
+  
+
+ALTER TABLE ORDER_LISTS 
+
+ADD FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE ORDER_LISTS 
+
+ADD FOREIGN KEY (order_id) REFERENCES ORDERS(order_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE PAYMENTS 
+
+ADD FOREIGN KEY (order_id) REFERENCES ORDERS(order_id) ON DELETE CASCADE; 
+
+  
+
+ALTER TABLE SHIPMENTS 
+
+ADD FOREIGN KEY (status_type) REFERENCES STATUSTYPES(status_type); 
+
+  
+
+ALTER TABLE LOGS 
+
+ADD FOREIGN KEY (user_id) REFERENCES USERS(user_id) ON DELETE CASCADE; 
+
+ 
+
+ 
